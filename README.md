@@ -4,10 +4,9 @@ Classical simulation pipeline for the 1D Fermi-Hubbard model
 using QuSpin, OpenFermion, and Qiskit.
 
 ## Central Finding
-
-- Trotter error grows with U/t (monotonically for 2nd order, more slowly and non-monotonically for 1st order), while the commutator norm ‖[H_hop, H_int]‖ ∝ U/t, which sets the leading 1st-order error bound, grows linearly. 
-- The 2nd-order (Strang) decomposition reduces accumulated error by roughly an order of magnitude or more for U/t ≲ 2, with the advantage shrinking to ~1.5–2× for U/t ≥ 8 (L=4, dt=0.1).
-- The large-U/t regime, where the correlation dynamics show fast charge oscillations and slow spin dynamics, is expected to be where simulation cost is highest.
+- 2nd-order (Strang) Trotter has a smaller error than 1st-order at every U/t tested: over 10× smaller for U/t ≤ 2, about 1.5-2× for U/t ≥ 8 (L=4, δt=0.1, t=2).
+- The 2nd-order error grows steadily with U/t (0.5-16).
+- A two-site test gives error-scaling slopes of 1.15 (1st order) and 2.04 (2nd order), close to the expected 1 and 2.
 
 ## Pipeline
 QuSpin (exact) → OpenFermion (JW mapping) → Qiskit + SciPy (Trotter simulation)
