@@ -1,49 +1,27 @@
-# 1D Fermi-Hubbard Model: Classical Simulation Benchmarks
-### Trotter | MPS-TDVP | Pauli Path
+# 1D Fermi-Hubbard Quantum Simulation
 
-A systematic benchmarking study of three classical simulation 
-methods for real-time Néel dynamics in the 1D Fermi-Hubbard model.
+Classical simulation pipeline for the 1D Fermi-Hubbard model
+using QuSpin, OpenFermion, and Qiskit.
 
-## Motivation
+## Central Finding
 
-This work is motivated by two recent papers:
+- Trotter error grows with U/t (monotonically for 2nd order, more slowly and non-monotonically for 1st order), while the commutator norm ‖[H_hop, H_int]‖ ∝ U/t, which sets the leading 1st-order error bound, grows linearly. 
+- The 2nd-order (Strang) decomposition reduces accumulated error by roughly an order of magnitude or more for U/t ≲ 2, with the advantage shrinking to ~1.5–2× for U/t ≥ 8 (L=4, dt=0.1). - The large-U/t regime, where the correlation dynamics show fast charge oscillations and slow spin dynamics, is expected to be where simulation cost is highest.
 
-- **Chowdhury et al.** (Applied Physics Reviews, 2026): quantum 
-  simulation of 1D FHM real-time dynamics on IBM hardware using 
-  Trotterization, benchmarked classically with MPS-TDVP
-
-- **Lin, Gharibyan & Su** (2025): Pauli path simulation for 
-  utility-scale quantum state preparation at 100+ qubits
-
-This study applies all three classical methods to the same 
-observable (Néel order parameter) on the same Hamiltonian (1D FHM, 
-L=4, half-filling), enabling direct comparison.
-
-## Methods
-
-| Method | Tool | Control parameter |
-|--------|------|------------------|
-| Exact diagonalization | QuSpin | — |
-| 1st & 2nd order Trotterization | Qiskit | step size δt |
-| MPS-TDVP | TeNPy | bond dimension χ |
-| Pauli path | from scratch | truncation threshold ε |
-
-## Key Results
-
-- Trotter at δt=0.1 (2nd order) is essentially exact at U/t=2 for L=4: Néel error ≤ 3.4×10⁻³ for t ≤ 6
-- TDVP matches the exact result (to within ~10⁻⁵ at t=4) only at χ=16, the full bond dimension for L=4; below that the error falls slowly (0.67 → 0.10 from χ=1 to 8)
-- Pauli path converges systematically for ε ≤ 10⁻²: the error at t=3 falls from 0.36 to ~4×10⁻⁴ (ε=10⁻² → 10⁻⁵). In its Trotter circuit, both hopping half-steps use the same gate order, so it is first-order accurate in the state
-- Only the Trotter error was swept over U/t (see [fermi-hubbard-quantum-sim](https://github.com/Addreta/fermi-hubbard-quantum-sim)). The first-order error grows with U/t overall, though not monotonically, while the commutator norm ‖[H_hop, H_int]‖ grows linearly with U; TDVP and Pauli path were run at U/t=2 only
-
-## Notebooks
-
-- `mps_tdvp.ipynb` — Trotter vs TDVP vs exact
-- `pauli_path_test.ipynb` — Pauli path implementation and benchmarking
+## Pipeline
+QuSpin (exact) → OpenFermion (JW mapping) → Qiskit + SciPy (Trotter simulation)
 
 ## Requirements
-pip install quspin openfermion qiskit qiskit-aer physics-tenpy
+pip install quspin openfermion qiskit scipy matplotlib
+
 ## References
 
-1. Chowdhury et al., Applied Physics Reviews (2026)
-2. Lin, Gharibyan & Su (2025)
-3. Alam et al., Phasecraft (2025)
+Motivated by:
+
+- Chowdhury et al., *Applied Physics Reviews* (2026), DOI: 10.1063/5.0306069  
+  Quantum simulation of the 1D Fermi-Hubbard model on IBM superconducting hardware, 
+  1st and 2nd order Trotterization with constant circuit depth, Néel observable dynamics.
+
+- Alam et al., arXiv:2510.26845 (2025)  
+  Programmable digital quantum simulation of 2D Fermi-Hubbard dynamics using 72 superconducting qubits (Google Willow), 
+  magnetic polarons, stripe order, and thermalisation beyond exact classical simulation.
